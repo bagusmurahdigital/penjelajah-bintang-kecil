@@ -1,16 +1,23 @@
-// Penjelajah Bintang Kecil — game eksplorasi luar angkasa (Node 22, standard library only).
-// The game is this directory's game/ folder: plain static files a desktop browser loads
-// offline (game/index.html, no library and no network request), and this program hands it in.
-// It copies game/ and screenshots/ from beside this file to /output and writes
-// /output/dossier.json, the summary the judge reads, with the vendored make.fun library.
-// Play: a small ship on a 1280x560 star map. Visit 4 locations — Planet Lumut, Bulan Es,
-// Stasiun Karang, Komet Emas. Each first visit gives 1 Kristal Energi and adds a row to the
-// Log Penemuan. Win when all four locations are visited; the win card shows time, steps and
-// crystals. Put your 3 or 4 PNG or JPEG screenshots in screenshots/ (the first by name is
-// the cover) and run it.
+// Penjelajah Bintang Kecil — game eksplorasi luar angkasa, Node 22, standard
+// library saja, tanpa dependensi tambahan.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// Yang diserahkan adalah folder game/ di samping file ini: file statis biasa
+// yang dimuat browser desktop secara offline (game/index.html, tanpa library,
+// tanpa satu pun permintaan jaringan). Program ini menyalin game/ dan
+// screenshots/ dari samping file ini ke /output, lalu menulis
+// /output/dossier.json — ringkasan yang dibaca juri — memakai library make.fun
+// yang sudah di-vendor.
+//
+// Cara mainnya: kapal kecil di peta bintang 1280x560. Kunjungi 4 lokasi —
+// Planet Lumut, Bulan Es, Stasiun Karang, Komet Emas. Kunjungan pertama di
+// tiap lokasi memberi 1 Kristal Energi dan menambah satu baris ke Log
+// Penemuan. Menang saat keempat lokasi sudah dikunjungi; kartu menang
+// menampilkan waktu, langkah, dan kristal. Letakkan 3 atau 4 screenshot PNG
+// atau JPEG di screenshots/ (yang pertama menurut nama menjadi sampul), lalu
+// jalankan file ini.
+//
+// Main lokal: `node serve.ts`, lalu buka http://localhost:8080.
+// Di luar container grader, MAKEFUN_OUTPUT_DIR menggantikan /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -20,18 +27,24 @@ import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+// Folder tempat file ini berada, dan folder keluaran untuk dossier.
+const projectDir = fileURLToPath(new URL('.', import.meta.url));
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+// Salin game dan screenshot ke folder keluaran.
+mkdirSync(outDir, { recursive: true });
+cpSync(join(projectDir, 'game'), join(outDir, 'game'), { recursive: true });
+mkdirSync(join(outDir, 'screenshots'), { recursive: true });
+if (existsSync(join(projectDir, 'screenshots'))) {
+  cpSync(join(projectDir, 'screenshots'), join(outDir, 'screenshots'), { recursive: true });
+}
 
-// The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
-// scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
-// files, in all, or a path under game/ over 1000 bytes: game/ counts beside /output's own 1000-entry cap, its
-// screenshots/ and dossier.json).
+// Batasan dari scorer sendiri (reference/gate.json). Hanya text_max_bytes yang
+// membentuk jumlah byte; sisanya menolak entri yang juga akan ditolak scorer:
+// lebih dari 4 screenshot atau satu di atas 256 KiB; lebih dari 993 file di
+// game/ atau 48 MiB file game secara keseluruhan; atau path di bawah game/
+// yang lebih dari 1000 byte (game/ dihitung di samping batas 1000 entri milik
+// /output sendiri, screenshots/-nya, dan dossier.json).
 const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
@@ -41,14 +54,16 @@ const caps: DossierCaps = {
 };
 try {
   writeFileSync(
-    join(out, 'dossier.json'),
-    buildDossier(out, caps),
+    join(outDir, 'dossier.json'),
+    buildDossier(outDir, caps),
   );
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
-  // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
-  // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
-  console.error(refusalReport(out, 'game', caps, err));
+  // buildDossier berhenti di penolakan pertama; cetak semuanya — tiap path
+  // dengan batas yang dilanggarnya — lalu keluar dengan kode 1. Grader
+  // menyimpan output dari sebuah run untukmu, jadi run lokal (di atas) adalah
+  // tempatmu membaca ini sebelum submit.
+  console.error(refusalReport(outDir, 'game', caps, err));
   process.exitCode = 1;
 }
 
