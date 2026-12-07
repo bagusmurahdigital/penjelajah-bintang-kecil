@@ -5,43 +5,156 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penjelajah Bintang Kecil</title>
 <style>
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:#050914;color:#e6edf7;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-  body{overflow-x:hidden}
-  .wrap{max-width:1280px;margin:0 auto;padding:12px 12px 20px}
-  h1{font-size:22px;margin:4px 0 8px;text-align:center}
-  h1 span{color:#facc15}
-  .sub{text-align:center;color:#9fb0c8;margin:0 0 10px;font-size:14px}
-  .hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#0b1530;border:1px solid #22345f;border-radius:10px;padding:8px 10px;margin-bottom:10px}
-  .hud .stat{background:#111f42;border:1px solid #2b3f6e;border-radius:8px;padding:6px 10px;font-size:14px;white-space:nowrap}
-  .hud .stat b{color:#facc15}
-  .hud button,.overlay button{background:#facc15;color:#111827;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:14px}
-  .hud button.secondary{background:#1e293b;color:#e6edf7;border:1px solid #334155}
-  .stage{position:relative;width:100%;height:550px;background:#070d24;border:1px solid #22345f;border-radius:12px;overflow:hidden}
-  canvas{display:block;width:100%;height:550px}
-  .stagebar{position:absolute;left:10px;right:10px;top:10px;background:rgba(5,9,20,.88);border:1px solid #22345f;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.45;pointer-events:none}
-  .stagebar strong{color:#facc15}
-  .stagebar .logline{color:#cbd5e1;margin-top:2px}
-  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,7,20,.82);text-align:center;padding:20px}
-  .overlay.hidden{display:none}
-  .card{background:#0b1530;border:1px solid #334155;border-radius:14px;padding:22px 24px;max-width:620px;width:100%}
-  .card h2{margin:0 0 8px;font-size:28px}
-  .card p{margin:6px 0;color:#cbd5e1;line-height:1.5}
-  .card .keys{font-size:13px;color:#94a3b8}
-  .card button{margin-top:12px;font-size:16px;padding:10px 18px}
-  .winstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0}
-  .winstats div{background:#111f42;border:1px solid #2b3f6e;border-radius:8px;padding:10px}
-  .winstats b{display:block;font-size:20px;color:#facc15}
-  .dialogue{background:#0b1530;border:1px solid #22345f;border-left:4px solid #facc15;border-radius:10px;padding:10px 12px;margin-top:10px;min-height:52px}
-  .dialogue strong{color:#facc15}
-  .logwrap{background:#0b1530;border:1px solid #22345f;border-radius:10px;padding:10px 12px;margin-top:10px}
-  .logwrap h3{margin:0 0 6px;font-size:15px}
-  .log{list-style:none;margin:0;padding:0;min-height:72px}
-  .log li{padding:5px 0;border-top:1px solid #1e293b;font-size:14px;line-height:1.4}
-  .log li:first-child{border-top:0}
-  .log .t{color:#94a3b8;margin-right:6px}
-  .help{text-align:center;color:#94a3b8;font-size:13px;margin-top:10px}
-  @media (max-width:640px){h1{font-size:18px}.winstats{grid-template-columns:1fr}.card h2{font-size:22px}}
+  /* ============ dasar ============ */
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #050914;
+    color: #e6edf7;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  body { overflow-x: hidden; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 12px 12px 20px; }
+
+  /* ============ judul halaman ============ */
+  h1 { font-size: 22px; margin: 4px 0 8px; text-align: center; }
+  h1 span { color: #facc15; }
+  .sub { text-align: center; color: #9fb0c8; margin: 0 0 10px; font-size: 14px; }
+
+  /* ============ HUD ============ */
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    background: #0b1530;
+    border: 1px solid #22345f;
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+  .hud .stat {
+    background: #111f42;
+    border: 1px solid #2b3f6e;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .hud .stat b { color: #facc15; }
+  .hud button, .overlay button {
+    background: #facc15;
+    color: #111827;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .hud button.secondary {
+    background: #1e293b;
+    color: #e6edf7;
+    border: 1px solid #334155;
+  }
+
+  /* ============ panggung peta ============ */
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 550px;
+    background: #070d24;
+    border: 1px solid #22345f;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: 550px; }
+
+  /* bilah komunikasi + log di atas peta */
+  .stagebar {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 10px;
+    background: rgba(5, 9, 20, .88);
+    border: 1px solid #22345f;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    pointer-events: none;
+  }
+  .stagebar strong { color: #facc15; }
+  .stagebar .logline { color: #cbd5e1; margin-top: 2px; }
+
+  /* ============ kartu overlay (judul / menang) ============ */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(3, 7, 20, .82);
+    text-align: center;
+    padding: 20px;
+  }
+  .overlay.hidden { display: none; }
+  .card {
+    background: #0b1530;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 22px 24px;
+    max-width: 620px;
+    width: 100%;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 28px; }
+  .card p { margin: 6px 0; color: #cbd5e1; line-height: 1.5; }
+  .card .keys { font-size: 13px; color: #94a3b8; }
+  .card button { margin-top: 12px; font-size: 16px; padding: 10px 18px; }
+
+  /* statistik di kartu menang */
+  .winstats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 14px 0; }
+  .winstats div {
+    background: #111f42;
+    border: 1px solid #2b3f6e;
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .winstats b { display: block; font-size: 20px; color: #facc15; }
+
+  /* ============ dialog + log di bawah peta ============ */
+  .dialogue {
+    background: #0b1530;
+    border: 1px solid #22345f;
+    border-left: 4px solid #facc15;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    min-height: 52px;
+  }
+  .dialogue strong { color: #facc15; }
+  .logwrap {
+    background: #0b1530;
+    border: 1px solid #22345f;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 10px;
+  }
+  .logwrap h3 { margin: 0 0 6px; font-size: 15px; }
+  .log { list-style: none; margin: 0; padding: 0; min-height: 72px; }
+  .log li { padding: 5px 0; border-top: 1px solid #1e293b; font-size: 14px; line-height: 1.4; }
+  .log li:first-child { border-top: 0; }
+  .log .t { color: #94a3b8; margin-right: 6px; }
+
+  .help { text-align: center; color: #94a3b8; font-size: 13px; margin-top: 10px; }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 18px; }
+    .winstats { grid-template-columns: 1fr; }
+    .card h2 { font-size: 22px; }
+  }
 </style>
 </head>
 <body>
@@ -103,288 +216,569 @@
 </div>
 
 <script>
-(function(){
+(function () {
   "use strict";
-  var W = 1280, H = 560;
-  var canvas = document.getElementById("gameCanvas");
-  var ctx = canvas ? canvas.getContext("2d") : null;
-  var crystalsEl = document.getElementById("crystals");
-  var visitedEl = document.getElementById("visited");
-  var timerEl = document.getElementById("timer");
-  var stepsEl = document.getElementById("steps");
-  var logList = document.getElementById("logList");
-  var dialogueText = document.getElementById("dialogueText");
-  var stageDialogueText = document.getElementById("stageDialogueText");
-  var stageLogText = document.getElementById("stageLogText");
-  var titleOverlay = document.getElementById("titleOverlay");
-  var winOverlay = document.getElementById("winOverlay");
 
-  var PLANETS = [
-    {id:"lumut", name:"Planet Lumut", x:230, y:150, r:52, color:"#4ade80", desc:"Lumut bercahaya menutupi planet ini. Di akarnya tersimpan Kristal Energi hijau yang hangat."},
-    {id:"bulan-es", name:"Bulan Es", x:1030, y:145, r:48, color:"#7dd3fc", desc:"Bulan Es berkilau biru. Di bawah lapisan esnya, Kristal Energi biru berdenyut pelan."},
-    {id:"karang", name:"Stasiun Karang", x:300, y:375, r:50, color:"#fbbf24", desc:"Stasiun Karang yang sudah lama diam menyala lagi. Kristal Energi kuning tersimpan di ruang kendalinya."},
-    {id:"komet", name:"Komet Emas", x:1010, y:370, r:46, color:"#f472b6", desc:"Komet Emas melintas cepat dan meninggalkan jejak debu keemasan. Kristal Energi terakhir ada di ekornya."}
+  /* ================================================================
+     1. Konstanta peta dan referensi DOM
+     ================================================================ */
+  var MAP_W = 1280;
+  var MAP_H = 560;
+  var TOTAL_SITES = 4;
+  var VISIT_MARGIN = 28;      // jarak ekstra dari tepi planet agar terhitung dikunjungi
+  var SHIP_SPEED = 300;       // piksel per detik
+  var SHIP_EDGE = 16;         // kapal tidak boleh keluar dari tepi peta
+  var ARRIVE_DIST = 6;        // jarak yang dianggap sudah sampai di titik klik
+  var STAR_COUNT = 140;
+
+  function byId(id) { return document.getElementById(id); }
+
+  var canvas = byId("gameCanvas");
+  var ctx = canvas ? canvas.getContext("2d") : null;
+  var dom = {
+    crystals: byId("crystals"),
+    visited: byId("visited"),
+    timer: byId("timer"),
+    steps: byId("steps"),
+    logList: byId("logList"),
+    dialogueText: byId("dialogueText"),
+    stageDialogueText: byId("stageDialogueText"),
+    stageLogText: byId("stageLogText"),
+    titleOverlay: byId("titleOverlay"),
+    winOverlay: byId("winOverlay"),
+    winTime: byId("winTime"),
+    winSteps: byId("winSteps"),
+    winCrystals: byId("winCrystals"),
+    startBtn: byId("startBtn"),
+    againBtn: byId("againBtn"),
+    restartBtn: byId("restartBtn"),
+    muteBtn: byId("muteBtn")
+  };
+
+  /* ================================================================
+     2. Data lokasi: empat tempat yang harus dikunjungi kapal.
+     Koordinat dan warna di sini menentukan apa yang digambar di peta.
+     ================================================================ */
+  var SITES = [
+    {
+      id: "lumut",
+      name: "Planet Lumut",
+      x: 230, y: 150, r: 52,
+      color: "#4ade80",
+      desc: "Lumut bercahaya menutupi planet ini. Di akarnya tersimpan Kristal Energi hijau yang hangat."
+    },
+    {
+      id: "bulan-es",
+      name: "Bulan Es",
+      x: 1030, y: 145, r: 48,
+      color: "#7dd3fc",
+      desc: "Bulan Es berkilau biru. Di bawah lapisan esnya, Kristal Energi biru berdenyut pelan."
+    },
+    {
+      id: "karang",
+      name: "Stasiun Karang",
+      x: 300, y: 375, r: 50,
+      color: "#fbbf24",
+      desc: "Stasiun Karang yang sudah lama diam menyala lagi. Kristal Energi kuning tersimpan di ruang kendalinya."
+    },
+    {
+      id: "komet",
+      name: "Komet Emas",
+      x: 1010, y: 370, r: 46,
+      color: "#f472b6",
+      desc: "Komet Emas melintas cepat dan meninggalkan jejak debu keemasan. Kristal Energi terakhir ada di ekornya."
+    }
   ];
 
-  // Pure helpers (also used by the node logic test via window.__gameTest)
-  function dist(ax, ay, bx, by){ var dx=ax-bx, dy=ay-by; return Math.sqrt(dx*dx+dy*dy); }
-  function canVisit(shipX, shipY, planet){ return dist(shipX, shipY, planet.x, planet.y) <= planet.r + 28; }
-  function fmtTime(ms){ var s=Math.floor(ms/1000); var m=Math.floor(s/60); s=s%60; return (m<10?"0":"")+m+":"+(s<10?"0":"")+s; }
-  function clamp(v, lo, hi){ return v<lo?lo:(v>hi?hi:v); }
+  /* ================================================================
+     3. Status permainan
+     ================================================================ */
+  function freshShip() {
+    return { x: 640, y: 280, tx: null, ty: null, angle: -Math.PI / 2 };
+  }
 
-  var state = {
-    started:false, won:false, soundOn:true,
-    ship:{x:640, y:280, tx:null, ty:null, angle:-Math.PI/2},
-    keys:{}, steps:0, crystals:0, visitedCount:0,
-    visited:{}, log:[], startMs:0, elapsedMs:0, lastFrame:0
+  var G = {
+    started: false,
+    won: false,
+    soundOn: true,
+    ship: freshShip(),
+    keys: {},
+    steps: 0,
+    crystals: 0,
+    visitedCount: 0,
+    visited: {},
+    log: [],
+    startMs: 0,
+    elapsedMs: 0,
+    lastFrame: 0
   };
-  var stars = [];
-  for (var i=0;i<140;i++){ stars.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.8+0.4, a:Math.random()*0.7+0.3}); }
 
+  // Langit: bintang-bintang acak yang digambar di belakang peta.
+  var sky = [];
+  (function seedStars() {
+    var i;
+    for (i = 0; i < STAR_COUNT; i++) {
+      sky.push({
+        x: Math.random() * MAP_W,
+        y: Math.random() * MAP_H,
+        r: Math.random() * 1.8 + 0.4,
+        a: Math.random() * 0.7 + 0.3
+      });
+    }
+  })();
+
+  /* ================================================================
+     4. Helper murni — dipakai juga oleh tes logika Node lewat
+     window.__gameTest, jadi perilakunya harus tetap persis.
+     ================================================================ */
+  function distanceBetween(ax, ay, bx, by) {
+    var dx = ax - bx;
+    var dy = ay - by;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function isWithinReach(shipX, shipY, site) {
+    return distanceBetween(shipX, shipY, site.x, site.y) <= site.r + VISIT_MARGIN;
+  }
+
+  function formatClock(ms) {
+    var totalSeconds = Math.floor(ms / 1000);
+    var minutes = Math.floor(totalSeconds / 60);
+    var seconds = totalSeconds % 60;
+    var mm = minutes < 10 ? "0" + minutes : "" + minutes;
+    var ss = seconds < 10 ? "0" + seconds : "" + seconds;
+    return mm + ":" + ss;
+  }
+
+  function limit(value, low, high) {
+    if (value < low) return low;
+    if (value > high) return high;
+    return value;
+  }
+
+  function nowMs() {
+    if (typeof performance !== "undefined" && performance.now) return performance.now();
+    return Date.now();
+  }
+
+  /* ================================================================
+     5. Suara: bunyi klik sederhana lewat WebAudio (opsional).
+     ================================================================ */
   var audioCtx = null;
-  function beep(freq){
-    if (!state.soundOn) return;
-    try{
-      if (!audioCtx){
+
+  function tone(freq) {
+    if (!G.soundOn) return;
+    try {
+      if (!audioCtx) {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         audioCtx = new AC();
       }
       if (audioCtx.state === "suspended") audioCtx.resume();
-      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = "sine"; o.frequency.value = freq || 520;
-      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + 0.2);
-    }catch(e){ /* suara opsional, abaikan bila gagal */ }
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq || 520;
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.2);
+    } catch (e) {
+      /* suara opsional, abaikan bila gagal */
+    }
   }
 
-  function setText(el, t){ if (el) el.textContent = t; }
-  function updateHUD(){
-    setText(crystalsEl, state.crystals + " / 4");
-    setText(visitedEl, state.visitedCount + " / 4");
-    setText(timerEl, fmtTime(state.elapsedMs));
-    setText(stepsEl, String(state.steps));
+  /* ================================================================
+     6. HUD, dialog, dan Log Penemuan
+     ================================================================ */
+  function putText(el, text) {
+    if (el) el.textContent = text;
   }
-  function renderLog(){
-    if (!logList) return;
-    if (!state.log.length){
-      logList.innerHTML = '<li><span class="t">--:--</span> Belum ada penemuan. Kunjungi sebuah lokasi untuk mencatatnya.</li>';
-      if (stageLogText) stageLogText.textContent = "Belum ada penemuan.";
+
+  function refreshHud() {
+    putText(dom.crystals, G.crystals + " / " + TOTAL_SITES);
+    putText(dom.visited, G.visitedCount + " / " + TOTAL_SITES);
+    putText(dom.timer, formatClock(G.elapsedMs));
+    putText(dom.steps, String(G.steps));
+  }
+
+  function stripTags(html) {
+    return String(html).replace(/<[^>]+>/g, "");
+  }
+
+  function paintLog() {
+    if (!dom.logList) return;
+    if (G.log.length === 0) {
+      dom.logList.innerHTML =
+        '<li><span class="t">--:--</span> Belum ada penemuan. Kunjungi sebuah lokasi untuk mencatatnya.</li>';
+      putText(dom.stageLogText, "Belum ada penemuan.");
       return;
     }
-    var items = state.log.slice(-5);
+    var recent = G.log.slice(-5);
     var html = "";
-    for (var i=0;i<items.length;i++){
-      html += '<li><span class="t">' + items[i].time + '</span>' + items[i].text + '</li>';
+    var i;
+    for (i = 0; i < recent.length; i++) {
+      html += '<li><span class="t">' + recent[i].time + '</span>' + recent[i].text + '</li>';
     }
-    logList.innerHTML = html;
-    if (stageLogText){
-      var last = state.log.slice(-2).map(function(it){ return it.time + " " + String(it.text).replace(/<[^>]+>/g, ""); });
-      stageLogText.textContent = last.join(" • ");
+    dom.logList.innerHTML = html;
+    if (dom.stageLogText) {
+      var lastTwo = G.log.slice(-2).map(function (entry) {
+        return entry.time + " " + stripTags(entry.text);
+      });
+      dom.stageLogText.textContent = lastTwo.join(" \u2022 ");
     }
   }
-  function addLog(text){
-    state.log.push({time: fmtTime(state.elapsedMs), text: text});
-    renderLog();
-  }
-  function setDialogue(text){ setText(dialogueText, text); setText(stageDialogueText, text); }
 
-  function visitPlanet(p, silent){
-    if (state.visited[p.id]) return false;
-    state.visited[p.id] = true;
-    state.crystals += 1;
-    state.visitedCount += 1;
-    addLog("Menemukan <b>" + p.name + "</b> — Kristal Energi didapat (" + state.crystals + "/4).");
-    setDialogue(p.desc);
-    if (!silent) beep(740);
-    updateHUD();
-    if (state.visitedCount >= 4) winGame();
+  function recordDiscovery(text) {
+    G.log.push({ time: formatClock(G.elapsedMs), text: text });
+    paintLog();
+  }
+
+  function say(text) {
+    putText(dom.dialogueText, text);
+    putText(dom.stageDialogueText, text);
+  }
+
+  /* ================================================================
+     7. Alur permainan: mendarat, menang, mulai, ulangi
+     ================================================================ */
+  function landOn(site, silent) {
+    if (G.visited[site.id]) return false;
+    G.visited[site.id] = true;
+    G.crystals += 1;
+    G.visitedCount += 1;
+    recordDiscovery(
+      "Menemukan <b>" + site.name + "</b> \u2014 Kristal Energi didapat (" +
+      G.crystals + "/" + TOTAL_SITES + ")."
+    );
+    say(site.desc);
+    if (!silent) tone(740);
+    refreshHud();
+    if (G.visitedCount >= TOTAL_SITES) finishMission();
     return true;
   }
-  function checkVisits(){
-    for (var i=0;i<PLANETS.length;i++){ if (canVisit(state.ship.x, state.ship.y, PLANETS[i])) visitPlanet(PLANETS[i]); }
-  }
 
-  function winGame(){
-    if (state.won) return;
-    state.won = true;
-    beep(880);
-    setText(document.getElementById("winTime"), fmtTime(state.elapsedMs));
-    setText(document.getElementById("winSteps"), String(state.steps));
-    setText(document.getElementById("winCrystals"), state.crystals + " / 4");
-    if (winOverlay) winOverlay.classList.remove("hidden");
-    setDialogue("Misi selesai! Keempat Kristal Energi sudah terkumpul.");
-  }
-
-  function startGame(){
-    state.started = true; state.won = false;
-    state.startMs = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-    state.elapsedMs = 0;
-    if (titleOverlay) titleOverlay.classList.add("hidden");
-    if (winOverlay) winOverlay.classList.add("hidden");
-    updateHUD();
-  }
-  function resetGame(){
-    state.ship = {x:640, y:280, tx:null, ty:null, angle:-Math.PI/2};
-    state.keys = {}; state.steps = 0; state.crystals = 0; state.visitedCount = 0;
-    state.visited = {}; state.log = []; state.won = false;
-    setDialogue("Selamat datang, Penjelajah. Pilih tujuan pertamamu di peta.");
-    renderLog(); updateHUD();
-    startGame();
-  }
-
-  function draw(){
-    if (!ctx) return;
-    ctx.fillStyle = "#070d24"; ctx.fillRect(0, 0, W, H);
+  function scanForLandings() {
     var i;
-    for (i=0;i<stars.length;i++){
-      ctx.globalAlpha = stars[i].a; ctx.fillStyle = "#e2e8f0";
-      ctx.beginPath(); ctx.arc(stars[i].x, stars[i].y, stars[i].r, 0, Math.PI*2); ctx.fill();
+    for (i = 0; i < SITES.length; i++) {
+      if (isWithinReach(G.ship.x, G.ship.y, SITES[i])) landOn(SITES[i]);
+    }
+  }
+
+  function finishMission() {
+    if (G.won) return;
+    G.won = true;
+    tone(880);
+    putText(dom.winTime, formatClock(G.elapsedMs));
+    putText(dom.winSteps, String(G.steps));
+    putText(dom.winCrystals, G.crystals + " / " + TOTAL_SITES);
+    if (dom.winOverlay) dom.winOverlay.classList.remove("hidden");
+    say("Misi selesai! Keempat Kristal Energi sudah terkumpul.");
+  }
+
+  function beginFlight() {
+    G.started = true;
+    G.won = false;
+    G.startMs = nowMs();
+    G.elapsedMs = 0;
+    if (dom.titleOverlay) dom.titleOverlay.classList.add("hidden");
+    if (dom.winOverlay) dom.winOverlay.classList.add("hidden");
+    refreshHud();
+  }
+
+  function restartMission() {
+    G.ship = freshShip();
+    G.keys = {};
+    G.steps = 0;
+    G.crystals = 0;
+    G.visitedCount = 0;
+    G.visited = {};
+    G.log = [];
+    G.won = false;
+    say("Selamat datang, Penjelajah. Pilih tujuan pertamamu di peta.");
+    paintLog();
+    refreshHud();
+    beginFlight();
+  }
+
+  /* ================================================================
+     8. Gambar peta: langit, grid, lokasi, target, kapal
+     ================================================================ */
+  function paintStars() {
+    var i;
+    for (i = 0; i < sky.length; i++) {
+      ctx.globalAlpha = sky[i].a;
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.arc(sky[i].x, sky[i].y, sky[i].r, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
-    // jalur grid halus
-    ctx.strokeStyle = "rgba(148,163,184,0.12)"; ctx.lineWidth = 1;
-    for (i=1;i<8;i++){ ctx.beginPath(); ctx.moveTo(i*160,0); ctx.lineTo(i*160,H); ctx.stroke(); }
-    for (i=1;i<4;i++){ ctx.beginPath(); ctx.moveTo(0,i*140); ctx.lineTo(W,i*140); ctx.stroke(); }
-    // planet
-    for (i=0;i<PLANETS.length;i++){
-      var p = PLANETS[i], done = !!state.visited[p.id];
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r+28, 0, Math.PI*2);
-      ctx.strokeStyle = done ? "rgba(74,222,128,0.55)" : "rgba(148,163,184,0.35)";
-      ctx.setLineDash([6,6]); ctx.stroke(); ctx.setLineDash([]);
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
-      ctx.fillStyle = p.color; ctx.globalAlpha = done ? 0.55 : 1; ctx.fill(); ctx.globalAlpha = 1;
-      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.arc(p.x-14, p.y-12, p.r*0.45, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = "#f1f5f9"; ctx.font = "bold 15px system-ui, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText((done ? "✓ " : "") + p.name, p.x, p.y + p.r + 22);
-      ctx.fillStyle = "#94a3b8"; ctx.font = "12px system-ui, sans-serif";
-      ctx.fillText(done ? "Sudah dikunjungi" : "Terbang ke sini", p.x, p.y + p.r + 40);
+  }
+
+  function paintGrid() {
+    var i;
+    ctx.strokeStyle = "rgba(148,163,184,0.12)";
+    ctx.lineWidth = 1;
+    for (i = 1; i < 8; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 160, 0);
+      ctx.lineTo(i * 160, MAP_H);
+      ctx.stroke();
     }
-    // target
-    if (state.ship.tx !== null){
-      ctx.strokeStyle = "#facc15"; ctx.beginPath(); ctx.arc(state.ship.tx, state.ship.ty, 10, 0, Math.PI*2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(state.ship.tx-14, state.ship.ty); ctx.lineTo(state.ship.tx+14, state.ship.ty);
-      ctx.moveTo(state.ship.tx, state.ship.ty-14); ctx.lineTo(state.ship.tx, state.ship.ty+14); ctx.stroke();
+    for (i = 1; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(0, i * 140);
+      ctx.lineTo(MAP_W, i * 140);
+      ctx.stroke();
     }
-    // kapal
-    var s = state.ship;
-    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.angle + Math.PI/2);
-    ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.moveTo(0,-18); ctx.lineTo(13,14); ctx.lineTo(0,7); ctx.lineTo(-13,14); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(0,-2,5,0,Math.PI*2); ctx.fill();
+  }
+
+  function paintSite(site) {
+    var done = !!G.visited[site.id];
+    // lingkaran jangkauan kunjungan (putus-putus)
+    ctx.beginPath();
+    ctx.arc(site.x, site.y, site.r + VISIT_MARGIN, 0, Math.PI * 2);
+    ctx.strokeStyle = done ? "rgba(74,222,128,0.55)" : "rgba(148,163,184,0.35)";
+    ctx.setLineDash([6, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // badan planet
+    ctx.beginPath();
+    ctx.arc(site.x, site.y, site.r, 0, Math.PI * 2);
+    ctx.fillStyle = site.color;
+    ctx.globalAlpha = done ? 0.55 : 1;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    // bayangan kawah
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.beginPath();
+    ctx.arc(site.x - 14, site.y - 12, site.r * 0.45, 0, Math.PI * 2);
+    ctx.fill();
+    // nama + status di bawah planet
+    ctx.fillStyle = "#f1f5f9";
+    ctx.font = "bold 15px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText((done ? "\u2713 " : "") + site.name, site.x, site.y + site.r + 22);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.fillText(done ? "Sudah dikunjungi" : "Terbang ke sini", site.x, site.y + site.r + 40);
+  }
+
+  function paintTarget() {
+    if (G.ship.tx === null) return;
+    ctx.strokeStyle = "#facc15";
+    ctx.beginPath();
+    ctx.arc(G.ship.tx, G.ship.ty, 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(G.ship.tx - 14, G.ship.ty);
+    ctx.lineTo(G.ship.tx + 14, G.ship.ty);
+    ctx.moveTo(G.ship.tx, G.ship.ty - 14);
+    ctx.lineTo(G.ship.tx, G.ship.ty + 14);
+    ctx.stroke();
+  }
+
+  function paintShip() {
+    var s = G.ship;
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(s.angle + Math.PI / 2);
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath();
+    ctx.moveTo(0, -18);
+    ctx.lineTo(13, 14);
+    ctx.lineTo(0, 7);
+    ctx.lineTo(-13, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(0, -2, 5, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
-  function frame(now){
-    var dt = 0.016;
-    if (state.lastFrame && now) dt = Math.min(0.05, (now - state.lastFrame)/1000);
-    state.lastFrame = now || 0;
-    if (state.started && !state.won){
-      var nowMs = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-      state.elapsedMs = nowMs - state.startMs;
-      var speed = 300 * dt, moved = false;
-      var vx = 0, vy = 0;
-      if (state.keys["ArrowLeft"] || state.keys["a"] || state.keys["A"]) vx -= 1;
-      if (state.keys["ArrowRight"] || state.keys["d"] || state.keys["D"]) vx += 1;
-      if (state.keys["ArrowUp"] || state.keys["w"] || state.keys["W"]) vy -= 1;
-      if (state.keys["ArrowDown"] || state.keys["s"] || state.keys["S"]) vy += 1;
-      if (vx || vy){
-        var len = Math.sqrt(vx*vx+vy*vy); vx/=len; vy/=len;
-        state.ship.x = clamp(state.ship.x + vx*speed, 16, W-16);
-        state.ship.y = clamp(state.ship.y + vy*speed, 16, H-16);
-        state.ship.angle = Math.atan2(vy, vx);
-        state.ship.tx = null; state.ship.ty = null; moved = true;
-      } else if (state.ship.tx !== null){
-        var dx = state.ship.tx - state.ship.x, dy = state.ship.ty - state.ship.y;
-        var d = Math.sqrt(dx*dx+dy*dy);
-        if (d <= 6){ state.ship.tx = null; state.ship.ty = null; }
-        else {
-          state.ship.x += dx/d * speed; state.ship.y += dy/d * speed;
-          state.ship.angle = Math.atan2(dy, dx); moved = true;
-        }
-      }
-      if (moved) checkVisits();
-      updateHUD();
+  function paintScene() {
+    if (!ctx) return;
+    ctx.fillStyle = "#070d24";
+    ctx.fillRect(0, 0, MAP_W, MAP_H);
+    paintStars();
+    paintGrid();
+    var i;
+    for (i = 0; i < SITES.length; i++) paintSite(SITES[i]);
+    paintTarget();
+    paintShip();
+  }
+
+  /* ================================================================
+     9. Pergerakan kapal dan loop animasi
+     ================================================================ */
+  function steerByKeys(dt) {
+    var vx = 0;
+    var vy = 0;
+    if (G.keys["ArrowLeft"] || G.keys["a"] || G.keys["A"]) vx -= 1;
+    if (G.keys["ArrowRight"] || G.keys["d"] || G.keys["D"]) vx += 1;
+    if (G.keys["ArrowUp"] || G.keys["w"] || G.keys["W"]) vy -= 1;
+    if (G.keys["ArrowDown"] || G.keys["s"] || G.keys["S"]) vy += 1;
+    if (vx === 0 && vy === 0) return false;
+    var len = Math.sqrt(vx * vx + vy * vy);
+    vx /= len;
+    vy /= len;
+    var step = SHIP_SPEED * dt;
+    G.ship.x = limit(G.ship.x + vx * step, SHIP_EDGE, MAP_W - SHIP_EDGE);
+    G.ship.y = limit(G.ship.y + vy * step, SHIP_EDGE, MAP_H - SHIP_EDGE);
+    G.ship.angle = Math.atan2(vy, vx);
+    G.ship.tx = null;
+    G.ship.ty = null;
+    return true;
+  }
+
+  function flyToTarget(dt) {
+    if (G.ship.tx === null) return false;
+    var dx = G.ship.tx - G.ship.x;
+    var dy = G.ship.ty - G.ship.y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d <= ARRIVE_DIST) {
+      G.ship.tx = null;
+      G.ship.ty = null;
+      return false;
     }
-    draw();
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(frame);
+    var step = SHIP_SPEED * dt;
+    G.ship.x += (dx / d) * step;
+    G.ship.y += (dy / d) * step;
+    G.ship.angle = Math.atan2(dy, dx);
+    return true;
   }
 
-  function canvasPoint(e){
+  function tick(now) {
+    var dt = 0.016;
+    if (G.lastFrame && now) dt = Math.min(0.05, (now - G.lastFrame) / 1000);
+    G.lastFrame = now || 0;
+    if (G.started && !G.won) {
+      G.elapsedMs = nowMs() - G.startMs;
+      var moved = steerByKeys(dt);
+      if (!moved) moved = flyToTarget(dt);
+      if (moved) scanForLandings();
+      refreshHud();
+    }
+    paintScene();
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(tick);
+  }
+
+  /* ================================================================
+     10. Input: klik peta, keyboard, tombol
+     ================================================================ */
+  function pointerToMap(e) {
     var rect = canvas.getBoundingClientRect();
-    return {x:(e.clientX-rect.left) * (W/rect.width), y:(e.clientY-rect.top) * (H/rect.height)};
+    return {
+      x: (e.clientX - rect.left) * (MAP_W / rect.width),
+      y: (e.clientY - rect.top) * (MAP_H / rect.height)
+    };
   }
 
-  if (canvas && canvas.addEventListener){
-    canvas.addEventListener("click", function(e){
-      if (!state.started || state.won) return;
-      var pt = canvasPoint(e);
-      state.ship.tx = clamp(pt.x, 16, W-16); state.ship.ty = clamp(pt.y, 16, H-16);
-      state.steps += 1; beep(520); updateHUD();
+  function flipSound() {
+    G.soundOn = !G.soundOn;
+    if (dom.muteBtn) dom.muteBtn.textContent = G.soundOn ? "Suara: Nyala" : "Suara: Mati";
+    if (G.soundOn) tone(520);
+  }
+
+  if (canvas && canvas.addEventListener) {
+    canvas.addEventListener("click", function (e) {
+      if (!G.started || G.won) return;
+      var pt = pointerToMap(e);
+      G.ship.tx = limit(pt.x, SHIP_EDGE, MAP_W - SHIP_EDGE);
+      G.ship.ty = limit(pt.y, SHIP_EDGE, MAP_H - SHIP_EDGE);
+      G.steps += 1;
+      tone(520);
+      refreshHud();
     });
   }
-  document.addEventListener("keydown", function(e){
+
+  document.addEventListener("keydown", function (e) {
     var k = e.key;
-    if (k === "r" || k === "R"){ resetGame(); return; }
-    if (k === "m" || k === "M"){ toggleSound(); return; }
-    if (k === "Enter" && !state.started){ startGame(); return; }
-    if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].indexOf(k) >= 0 && e.preventDefault) e.preventDefault();
-    if (!state.started || state.won) return;
-    if (!state.keys[k] && !e.repeat) state.steps += 1;
-    state.keys[k] = true; updateHUD();
+    if (k === "r" || k === "R") { restartMission(); return; }
+    if (k === "m" || k === "M") { flipSound(); return; }
+    if (k === "Enter" && !G.started) { beginFlight(); return; }
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].indexOf(k) >= 0 && e.preventDefault) {
+      e.preventDefault();
+    }
+    if (!G.started || G.won) return;
+    if (!G.keys[k] && !e.repeat) G.steps += 1;
+    G.keys[k] = true;
+    refreshHud();
   });
-  document.addEventListener("keyup", function(e){ state.keys[e.key] = false; });
+  document.addEventListener("keyup", function (e) { G.keys[e.key] = false; });
 
-  function toggleSound(){
-    state.soundOn = !state.soundOn;
-    var b = document.getElementById("muteBtn");
-    if (b) b.textContent = state.soundOn ? "Suara: Nyala" : "Suara: Mati";
-    if (state.soundOn) beep(520);
-  }
-  var startBtn = document.getElementById("startBtn");
-  if (startBtn) startBtn.addEventListener("click", function(){ beep(520); startGame(); });
-  var againBtn = document.getElementById("againBtn");
-  if (againBtn) againBtn.addEventListener("click", function(){ beep(520); resetGame(); });
-  var restartBtn = document.getElementById("restartBtn");
-  if (restartBtn) restartBtn.addEventListener("click", function(){ resetGame(); });
-  var muteBtn = document.getElementById("muteBtn");
-  if (muteBtn) muteBtn.addEventListener("click", function(){ toggleSound(); });
+  if (dom.startBtn) dom.startBtn.addEventListener("click", function () { tone(520); beginFlight(); });
+  if (dom.againBtn) dom.againBtn.addEventListener("click", function () { tone(520); restartMission(); });
+  if (dom.restartBtn) dom.restartBtn.addEventListener("click", function () { restartMission(); });
+  if (dom.muteBtn) dom.muteBtn.addEventListener("click", function () { flipSound(); });
 
-  // Screenshot modes: ?shot=start|play|dialogue|win
-  function getShot(){
-    try{
+  /* ================================================================
+     11. Mode screenshot: ?shot=start|play|dialogue|win
+     ================================================================ */
+  function shotMode() {
+    try {
       var q = new URLSearchParams(window.location.search);
       return q.get("shot");
-    }catch(e){ return null; }
-  }
-  function applyShot(mode){
-    if (mode === "start"){
-      // layar judul tetap tampil
-    } else if (mode === "play" || mode === "dialogue"){
-      startGame();
-      visitPlanet(PLANETS[0], true); visitPlanet(PLANETS[1], true);
-      state.ship.x = 640; state.ship.y = 280; state.ship.tx = null; state.ship.ty = null;
-      state.steps = 6;
-      updateHUD();
-    } else if (mode === "win"){
-      startGame();
-      state.elapsedMs = 83000; state.steps = 14;
-      visitPlanet(PLANETS[0], true); visitPlanet(PLANETS[1], true);
-      visitPlanet(PLANETS[2], true); visitPlanet(PLANETS[3], true);
-      updateHUD();
+    } catch (e) {
+      return null;
     }
-    draw();
+  }
+
+  function stageShot(mode) {
+    if (mode === "start") {
+      // layar judul tetap tampil, tidak ada yang diubah
+    } else if (mode === "play" || mode === "dialogue") {
+      beginFlight();
+      landOn(SITES[0], true);
+      landOn(SITES[1], true);
+      G.ship.x = 640;
+      G.ship.y = 280;
+      G.ship.tx = null;
+      G.ship.ty = null;
+      G.steps = 6;
+      refreshHud();
+    } else if (mode === "win") {
+      beginFlight();
+      G.elapsedMs = 83000;
+      G.steps = 14;
+      landOn(SITES[0], true);
+      landOn(SITES[1], true);
+      landOn(SITES[2], true);
+      landOn(SITES[3], true);
+      refreshHud();
+    }
+    paintScene();
     window.__shotReady = true;
   }
 
-  // Test hooks (pure logic, no DOM side effects beyond the game itself)
-  window.__gameTest = {dist:dist, canVisit:canVisit, fmtTime:fmtTime, PLANETS:PLANETS, state:state, visitPlanet:visitPlanet, resetGame:resetGame, startGame:startGame};
+  /* ================================================================
+     12. Kait tes (logika murni, tanpa efek samping DOM di luar game)
+     ================================================================ */
+  window.__gameTest = {
+    dist: distanceBetween,
+    canVisit: isWithinReach,
+    fmtTime: formatClock,
+    PLANETS: SITES,
+    state: G,
+    visitPlanet: landOn,
+    resetGame: restartMission,
+    startGame: beginFlight
+  };
 
-  updateHUD(); renderLog(); draw();
-  var shot = getShot();
-  if (shot) applyShot(shot);
-  if (typeof requestAnimationFrame === "function") requestAnimationFrame(frame);
+  /* ================================================================
+     13. Boot
+     ================================================================ */
+  refreshHud();
+  paintLog();
+  paintScene();
+  var shot = shotMode();
+  if (shot) stageShot(shot);
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(tick);
 })();
 </script>
 </body>
